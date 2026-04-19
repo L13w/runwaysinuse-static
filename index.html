@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runways In Use &mdash; Archived</title>
+  <meta name="description" content="Runways In Use was a real-time system that parsed D-ATIS data to determine active runway configurations at U.S. airports. Archived April 2026.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --panel: #151a21;
+      --panel-2: #1f2937;
+      --rule: #21262d;
+      --rule-strong: #2d3748;
+      --ink: #e6edf3;
+      --muted: #8b949e;
+      --muted-2: #6b7280;
+      --amber: #d4a54b;
+      --amber-soft: rgba(212, 165, 75, 0.12);
+      --blue: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f59e0b;
+      --purple: #c084fc;
+      --runway-bg: #1a1f2e;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; }
+
+    main { flex: 1; width: 100%; }
+
+    /* ---------- Masthead ---------- */
+    .masthead {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 4.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+    }
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin: 0 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: var(--amber);
+    }
+    h1 {
+      font-family: 'IBM Plex Serif', Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.4rem, 5vw, 3.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 0 0 1.25rem;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--amber);
+    }
+    .tagline {
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 560px;
+      margin: 0;
+    }
+
+    /* ---------- Notice ---------- */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+    .container.wide {
+      max-width: 1180px;
+    }
+    .notice {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--amber);
+      padding: 1.25rem 1.5rem;
+      border-radius: 4px;
+      margin-bottom: 3rem;
+    }
+    .notice p { margin: 0; color: var(--ink); }
+    .notice strong { color: var(--amber); font-weight: 600; }
+    .notice .mono { font-size: 0.9rem; }
+
+    /* ---------- Sections ---------- */
+    section { margin-bottom: 3rem; }
+    .section-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin: 0 0 0.75rem;
+    }
+    h2 {
+      font-family: 'IBM Plex Serif', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin: 0 0 1rem;
+      color: var(--ink);
+    }
+    p { margin: 0 0 1rem; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ---------- Stats ---------- */
+    .stats {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    .stats li {
+      background: var(--panel);
+      border: 1px solid var(--rule);
+      padding: 1.25rem;
+      border-radius: 4px;
+    }
+    .stats .num {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.7rem;
+      color: var(--amber);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .stats .label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ---------- Snapshot ---------- */
+    .snapshot-frame {
+      position: relative;
+      margin-top: 1.5rem;
+      border: 1px dashed var(--rule-strong);
+      border-radius: 6px;
+      padding: 2rem 1.5rem 1.75rem;
+      background:
+        linear-gradient(var(--bg), var(--bg)) padding-box,
+        repeating-linear-gradient(45deg, transparent 0, transparent 10px, rgba(212,165,75,0.03) 10px, rgba(212,165,75,0.03) 20px);
+    }
+    .snapshot-stamp {
+      position: absolute;
+      top: -14px;
+      right: 24px;
+      background: var(--bg);
+      padding: 0 0.85rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+      border: 1px solid var(--rule-strong);
+      border-radius: 14px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .snapshot-stamp::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--muted-2);
+    }
+    .snapshot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem 1.5rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 1.25rem;
+    }
+    .snapshot-meta .lhs {
+      color: var(--ink);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .snapshot-meta .lhs::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted-2);
+      box-shadow: 0 0 0 2px rgba(139, 148, 158, 0.15);
+    }
+    .snapshot-meta .rhs { color: var(--muted); }
+    .snapshot-caption {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0 0 1.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--amber-soft);
+      border-radius: 4px;
+      border-left: 2px solid var(--amber);
+    }
+
+    /* ---------- Airport cards (match live dashboard) ---------- */
+    .airport-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .airport-card {
+      background: var(--panel);
+      border: 1px solid var(--rule-strong);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-columns: 96px 1fr auto;
+      gap: 0.5rem 1.5rem;
+      align-items: center;
+    }
+    .airport-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .airport-code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .airport-loc {
+      font-size: 0.72rem;
+      color: var(--muted-2);
+      line-height: 1.3;
+    }
+    .runway-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+    .runway-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .runway-label {
+      color: var(--muted);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+    }
+    .runway-values {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .runway-values.empty {
+      color: var(--muted-2);
+      font-style: italic;
+    }
+    .airport-right {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+    }
+    .flow-badge {
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .flow-NORTH { background: #1e3a5f; color: #93c5fd; }
+    .flow-SOUTH { background: #5f1e1e; color: #fca5a5; }
+    .flow-EAST { background: #5f3a1e; color: #fdba74; }
+    .flow-WEST { background: #3a5f1e; color: #bef264; }
+    .flow-NORTHWEST, .flow-NORTHEAST,
+    .flow-SOUTHWEST, .flow-SOUTHEAST { background: #4a1e5f; color: #d8b4fe; }
+    .flow-MIXED { background: #3f3f46; color: #d4d4d8; }
+
+    .info-letter {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .snapshot-footnote {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted-2);
+      letter-spacing: 0.04em;
+    }
+    .snapshot-footnote strong {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ---------- Source CTA ---------- */
+    .source-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 1rem 1.25rem 1rem 1.5rem;
+      background: var(--panel);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.2s;
+      margin-top: 0.75rem;
+    }
+    .source-cta:hover {
+      border-color: var(--amber);
+      transform: translateX(2px);
+    }
+    .source-cta:hover .source-arrow { color: var(--amber); transform: translateX(4px); }
+    .source-cta-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .source-cta-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+    .source-cta-url {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.95rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .source-arrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.1rem;
+      color: var(--muted);
+      transition: color 0.2s, transform 0.2s;
+      margin-left: 0.25rem;
+    }
+    .source-aside {
+      margin-top: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted-2);
+      line-height: 1.55;
+      max-width: 560px;
+    }
+    .source-aside a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-bottom: 1px dotted var(--rule-strong);
+      text-decoration: none;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .source-aside a:hover {
+      color: var(--amber);
+      border-bottom-color: var(--amber);
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--muted-2);
+      font-size: 0.82rem;
+      font-family: 'IBM Plex Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+    footer a {
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    footer a:hover { color: var(--amber); border-bottom-color: var(--amber); }
+    footer .sep { margin: 0 0.6rem; color: var(--rule-strong); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 640px) {
+      .masthead { padding: 3rem 1.25rem 2rem; }
+      .container { padding: 2rem 1.25rem; }
+      .snapshot-frame { padding: 1.5rem 1rem; }
+      .airport-card {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .airport-right { align-items: flex-start; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .snapshot-stamp { right: 12px; font-size: 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="masthead">
+      <p class="eyebrow">Archived &middot; April 2026</p>
+      <h1>Runways <em>In Use</em></h1>
+      <p class="tagline">A real-time service that parsed D-ATIS broadcasts to report the active runway configuration at U.S. airports.</p>
+    </div>
+
+    <div class="container">
+      <div class="notice">
+        <p><strong>This project has been retired.</strong> The live API and dashboard at <span class="mono">runwaysinuse.com</span> were shut down in April 2026. The snapshot below is a frozen view of the dashboard captured moments before shutdown; runway configurations shown are <em>not</em> current.</p>
+      </div>
+
+      <section>
+        <p class="section-label">About</p>
+        <h2>What it did</h2>
+        <p>Runway direction information isn't published in any structured aviation data API. Pilots and controllers get it from D-ATIS &mdash; a plain-text broadcast, updated every few minutes, describing weather, NOTAMs, and which runways are in use for arrivals and departures. The phrasing varies by airport and by controller.</p>
+        <p>This project polled D-ATIS for every major U.S. airport every five minutes, parsed the free-form text, and exposed a clean API (and dashboard) answering a single question: <em>which runways are in use right now?</em></p>
+      </section>
+
+      <section>
+        <p class="section-label">Architecture</p>
+        <h2>How it worked</h2>
+        <p>A hybrid parser combined hand-written regex patterns with a fine-tuned T5-small language model. The regex layer handled standard phraseology; the ML model handled everything else. Low-confidence parses were routed to a human review queue, and corrections were fed back into the training set.</p>
+      </section>
+
+      <section>
+        <p class="section-label">Totals at retirement</p>
+        <h2>By the numbers</h2>
+        <ul class="stats">
+          <li><span class="num">96.4%</span><span class="label">Parser accuracy</span></li>
+          <li><span class="num">3.8M</span><span class="label">ATIS broadcasts parsed</span></li>
+          <li><span class="num">1.1M</span><span class="label">Runway configurations</span></li>
+          <li><span class="num">~100</span><span class="label">U.S. airports covered</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="container wide">
+      <section>
+        <p class="section-label">Frozen view</p>
+        <h2>The dashboard, preserved</h2>
+        <p style="color: var(--muted); max-width: 620px;">Below is a faithful reproduction of the live dashboard at the moment of archival. Interactive elements (search, pinning, error reporting) have been removed; the data shown will never update again.</p>
+
+        <div class="snapshot-frame">
+          <div class="snapshot-stamp">Not live &middot; 2026-04-19</div>
+
+          <div class="snapshot-meta">
+            <span class="lhs">Runways in Use &mdash; live airport information</span>
+            <span class="rhs">Snapshot taken 2026-04-19 19:40 UTC</span>
+          </div>
+
+          <p class="snapshot-caption">
+            <strong style="color: var(--amber);">This is not live data.</strong>
+            Runway configurations below reflect the last ATIS broadcasts parsed before the service was retired. Real-time information should be obtained from an official source such as the FAA or the airport's ATIS frequency.
+          </p>
+
+          <div class="airport-list">
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KATL</div>
+                <div class="airport-loc">Atlanta, GA &middot; Hartsfield-Jackson</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">26R, 27L, 28</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">26L, 27R</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-WEST">West flow</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KORD</div>
+                <div class="airport-loc">Chicago, IL &middot; O'Hare</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">27C, 27R, 28C</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">22L, 28R</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-WEST">West flow</span>
+                <span class="info-letter">INFO L</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KLAX</div>
+                <div class="airport-loc">Los Angeles, CA &middot; LAX</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">24R, 25L, 25R</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">24, 25</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-SOUTHWEST">Southwest</span>
+                <span class="info-letter">INFO F</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KDFW</div>
+                <div class="airport-loc">Dallas, TX &middot; Dallas/Fort Worth</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values empty">&mdash;</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">17R, 18L</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-SOUTH">South flow</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KDEN</div>
+                <div class="airport-loc">Denver, CO &middot; Denver International</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values empty">&mdash;</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">17L, 8</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-SOUTHEAST">Southeast</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KJFK</div>
+                <div class="airport-loc">New York, NY &middot; John F. Kennedy</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">31L, 31R</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">31L</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-NORTHWEST">Northwest</span>
+                <span class="info-letter">INFO T</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KSFO</div>
+                <div class="airport-loc">San Francisco, CA &middot; SFO</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">28L, 28R</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">28L, 28R</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-WEST">West flow</span>
+                <span class="info-letter">INFO Q</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KSEA</div>
+                <div class="airport-loc">Seattle, WA &middot; Seattle-Tacoma</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">34L</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">34R</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-NORTH">North flow</span>
+                <span class="info-letter">INFO D</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KBOS</div>
+                <div class="airport-loc">Boston, MA &middot; Boston Logan</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">27</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">33L</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-NORTHWEST">Northwest</span>
+                <span class="info-letter">INFO V</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KLAS</div>
+                <div class="airport-loc">Las Vegas, NV &middot; Harry Reid</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">19L, 19R, 26L</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">19L, 19R, 26R</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-SOUTHWEST">Southwest</span>
+                <span class="info-letter">INFO O</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KMIA</div>
+                <div class="airport-loc">Miami, FL &middot; Miami International</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">8L, 8R, 9, 12</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">8L, 8R, 9, 12</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-EAST">East flow</span>
+              </div>
+            </div>
+
+            <div class="airport-card">
+              <div class="airport-left">
+                <div class="airport-code">KPHX</div>
+                <div class="airport-loc">Phoenix, AZ &middot; Sky Harbor</div>
+              </div>
+              <div class="runway-info">
+                <div class="runway-group"><span class="runway-label">Arriving</span><span class="runway-values">7R, 8</span></div>
+                <div class="runway-group"><span class="runway-label">Departing</span><span class="runway-values">7L</span></div>
+              </div>
+              <div class="airport-right">
+                <span class="flow-badge flow-EAST">East flow</span>
+                <span class="info-letter">INFO W</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="snapshot-footnote">
+            <span>Showing 12 of ~100 monitored airports</span>
+            <span><strong>Source:</strong> runwaysinuse.com/api/v1/airports at 2026-04-19T19:40:10Z</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="container">
+      <section>
+        <p class="section-label">Source</p>
+        <h2>Run it yourself</h2>
+        <p>The full project &mdash; parser, collector, dashboard, database schema, and Azure deployment manifests &mdash; is published on GitHub. Anyone who wants to stand the service back up can clone the repo and have it running locally, or deployed to their own cloud, in a handful of commands.</p>
+        <a class="source-cta" href="https://github.com/L13w/runways-in-use" rel="noopener">
+          <span class="source-cta-inner">
+            <span class="source-cta-label">View on GitHub</span>
+            <span class="source-cta-url">github.com/L13w/runways-in-use</span>
+          </span>
+          <span class="source-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        <p class="source-aside">
+          This landing page is maintained separately at
+          <a href="https://github.com/L13w/runwaysinuse-static" rel="noopener">github.com/L13w/runwaysinuse-static</a>
+          &mdash; a static archive deployed via GitHub Pages. The repo above contains the full runnable project.
+        </p>
+      </section>
+
+      <section>
+        <p class="section-label">Closing note</p>
+        <h2>Why it's archived</h2>
+        <p>The service ran for several months and achieved its design goal. It was retired to reduce ongoing infrastructure cost now that the experiment is complete. The database, trained model, and infrastructure configuration are preserved offline.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Built by Llew Roberts</span>
+    <span class="sep">&middot;</span>
+    <a href="https://llew.net">llew.net</a>
+  </footer>
+</body>
+</html>
